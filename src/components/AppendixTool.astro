@@ -30,9 +30,8 @@
       <figure class="m-0 flex flex-col items-center gap-2 rounded-2xl bg-bg p-4">
         <div id="page" class="relative w-full max-w-[13rem] overflow-hidden rounded-sm border border-line-strong bg-white shadow-sm" aria-hidden="true">
           <div id="margins" class="absolute border border-dashed" style="border-color:#cbd5e1"></div>
-          <div id="pageCaptionTop" class="absolute right-0 left-0 hidden text-center" style="font:italic 7px/1 sans-serif;color:#44546a"></div>
           <div id="pageImage" class="absolute grid place-items-center overflow-hidden" style="background:#cfe0ec"></div>
-          <div id="pageCaptionBottom" class="absolute right-0 left-0 text-center" style="font:italic 7px/1 sans-serif;color:#44546a"></div>
+          <div id="pageCaption" class="absolute right-0 left-0 text-center" style="font:italic 7px/1 sans-serif;color:#44546a"></div>
         </div>
         <figcaption id="pageLabel" class="text-center text-xs text-muted"></figcaption>
       </figure>
@@ -82,15 +81,7 @@
 </style>
 
 <script>
-  import {
-    buildAppendixBlob,
-    captionText,
-    imageSizeCm,
-    PAPER_SIZES_CM,
-    type CaptionPosition,
-    type PaperSize,
-  } from "../lib/buildAppendix";
-  import { prepareImages } from "../lib/prepareImages";
+  import { captionText, imageSizeCm, MARGIN_CM, PAPER_SIZES_CM, type CaptionPosition, type PaperSize } from "../lib/page";
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const fileInput = $<HTMLInputElement>("fileInput");
@@ -102,10 +93,11 @@
   const width = $<HTMLInputElement>("imageWidth");
 
   let files: File[] = [];
-  let urls: string[] = [];
+  const urlOf = new Map<File, string>(); // one thumbnail URL per file, kept while it is in the list
 
-  // The preview uses a fixed 4:3 landscape placeholder, not the real first image.
+  // The preview is a fixed 4:3 landscape placeholder, not the real first image.
   const PREVIEW_RATIO = 0.75;
+  const CAPTION_LINE_CM = 0.9;
 
   // A scaled drawing of one page: paper size, margins, image at the chosen width, caption.
   function drawPreview() {
@@ -113,25 +105,16 @@
     const pos = $<HTMLSelectElement>("captionPosition").value as CaptionPosition;
     const [pw, ph] = PAPER_SIZES_CM[paper];
     const size = imageSizeCm({ width: 1, height: PREVIEW_RATIO }, { imageWidthCm: Number(width.value), paperSize: paper, captionPosition: pos });
-    const pct = (v: number, of: number) => `${(v / of) * 100}%`;
-    const page = $("page");
-    page.style.aspectRatio = `${pw} / ${ph}`;
-    const m = 2.54;
-    const margins = $("margins");
-    Object.assign(margins.style, { left: pct(m, pw), right: pct(m, pw), top: pct(m, ph), bottom: pct(m, ph) });
-    const img = $("pageImage");
-    const capH = 0.9; // cm reserved for the caption line
-    const top = pos === "top" ? m + capH : m;
-    Object.assign(img.style, { width: pct(size.width, pw), height: pct(size.height, ph), left: pct((pw - size.width) / 2, pw), top: pct(top, ph) });
-    const text = captionText(1, "file name.png");
-    const capTop = $("pageCaptionTop");
-    const capBottom = $("pageCaptionBottom");
-    capTop.textContent = capBottom.textContent = text;
-    capTop.classList.toggle("hidden", pos !== "top");
-    capBottom.classList.toggle("hidden", pos !== "bottom");
-    capTop.style.top = pct(m, ph);
-    capBottom.style.top = pct(top + size.height + 0.2, ph);
-    $("pageLabel").textContent = `${paper}, image ${Number(width.value).toString()} cm wide`;
+    const x = (cm: number) => `${(cm / pw) * 100}%`;
+    const y = (cm: number) => `${(cm / ph) * 100}%`;
+    const imgTop = pos === "top" ? MARGIN_CM + CAPTION_LINE_CM : MARGIN_CM;
+    $("page").style.aspectRatio = `${pw} / ${ph}`;
+    Object.assign($("margins").style, { left: x(MARGIN_CM), right: x(MARGIN_CM), top: y(MARGIN_CM), bottom: y(MARGIN_CM) });
+    Object.assign($("pageImage").style, { width: x(size.width), height: y(size.height), left: x((pw - size.width) / 2), top: y(imgTop) });
+    const caption = $("pageCaption");
+    caption.textContent = captionText(1, "file name.png");
+    caption.style.top = pos === "top" ? y(MARGIN_CM) : y(imgTop + size.height + 0.2);
+    $("pageLabel").textContent = `${paper}, image ${width.value} cm wide`;
   }
 
   ["paperSize", "captionPosition", "imageWidth"].forEach((id) => $(id).addEventListener("input", drawPreview));
@@ -200,8 +183,12 @@
   }
 
   function render() {
-    urls.forEach(URL.revokeObjectURL);
-    urls = files.map((f) => URL.createObjectURL(f));
+    for (const [f, u] of urlOf) {
+      if (!files.includes(f)) {
+        URL.revokeObjectURL(u);
+        urlOf.delete(f);
+      }
+    }
     list.replaceChildren(
       ...files.map((f, i) => {
         const li = document.createElement("li");
@@ -215,7 +202,8 @@
         badge.textContent = String(i + 1);
 
         const img = document.createElement("img");
-        img.src = urls[i];
+        if (!urlOf.has(f)) urlOf.set(f, URL.createObjectURL(f));
+        img.src = urlOf.get(f)!;
         img.alt = "";
         img.draggable = false;
         img.className = "size-12 shrink-0 rounded-lg object-cover";
@@ -293,6 +281,8 @@
     createBtn.disabled = true;
     status.textContent = "Creating the appendix...";
     try {
+      // Loaded on first use: the docx library is the largest part of the page.
+      const [{ prepareImages }, { buildAppendixBlob }] = await Promise.all([import("../lib/prepareImages"), import("../lib/buildAppendix")]);
       const images = await prepareImages(files);
       const blob = await buildAppendixBlob(images, {
         imageWidthCm: Number(width.value),

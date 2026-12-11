@@ -8,15 +8,8 @@ import {
   TextRun,
 } from "docx";
 
-// Same options as the original FastAPI service (paper size, image width, caption position).
-export const PAPER_SIZES_CM = {
-  A4: [21.0, 29.7],
-  Letter: [21.6, 27.9],
-  Legal: [21.6, 35.6],
-} as const;
+import { PAPER_SIZES_CM, MARGIN_CM, captionText, imageSizeCm, type AppendixOptions } from "./page";
 
-export type PaperSize = keyof typeof PAPER_SIZES_CM;
-export type CaptionPosition = "top" | "bottom";
 export type ImageKind = "png" | "jpg" | "gif" | "bmp";
 
 export interface AppendixImage {
@@ -29,47 +22,8 @@ export interface AppendixImage {
   height: number;
 }
 
-export interface AppendixOptions {
-  imageWidthCm: number; // 8 to 20
-  paperSize: PaperSize;
-  captionPosition: CaptionPosition;
-}
-
-export const DEFAULT_OPTIONS: AppendixOptions = {
-  imageWidthCm: 15,
-  paperSize: "A4",
-  captionPosition: "bottom",
-};
-
 const PX_PER_CM = 96 / 2.54;
 const TWIPS_PER_CM = 1440 / 2.54;
-const MARGIN_CM = 2.54; // the page margin of the original python-docx template (1 inch)
-const CAPTION_AND_SPACE_CM = 2; // room kept for the caption under (or over) a tall image
-
-/** "Figure 1: my photo.final.png" becomes "Figure 1: my photo.final". */
-export function captionText(index: number, fileName: string): string {
-  const dot = fileName.lastIndexOf(".");
-  const stem = dot > 0 ? fileName.slice(0, dot) : fileName;
-  return `Figure ${index}: ${stem}`;
-}
-
-/** Display size in cm: the requested width, but never larger than the text area of the page. */
-export function imageSizeCm(
-  img: Pick<AppendixImage, "width" | "height">,
-  opts: AppendixOptions,
-): { width: number; height: number } {
-  const [pageW, pageH] = PAPER_SIZES_CM[opts.paperSize];
-  const maxW = pageW - 2 * MARGIN_CM;
-  const maxH = pageH - 2 * MARGIN_CM - CAPTION_AND_SPACE_CM;
-  const ratio = img.height / img.width;
-  let width = Math.min(opts.imageWidthCm, maxW);
-  let height = width * ratio;
-  if (height > maxH) {
-    height = maxH;
-    width = height / ratio;
-  }
-  return { width, height };
-}
 
 function caption(text: string): Paragraph {
   return new Paragraph({ style: "Caption", children: [new TextRun(text)] });

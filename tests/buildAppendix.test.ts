@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import JSZip from "jszip";
 import { Packer } from "docx";
-import { buildAppendixDocument, captionText, imageSizeCm, type AppendixImage } from "../src/lib/buildAppendix";
+import { buildAppendixDocument, type AppendixImage } from "../src/lib/buildAppendix";
+import { captionText, imageSizeCm } from "../src/lib/page";
 
 // 1x1 PNG
 const PNG = Uint8Array.from(
