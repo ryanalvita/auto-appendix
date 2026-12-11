@@ -48,11 +48,6 @@ export const SITE = {
 // others automatically, and skip the one whose URL matches SITE.url.
 export const TOOLS = [
   {
-    name: "Appendix",
-    href: "https://appendix.ryanalvita.com",
-    description: "Images to a captioned MS Word appendix",
-  },
-  {
     name: "Windrose",
     href: "https://windrose.ryanalvita.com",
     description: "Wind rose plot generator from CSV",
@@ -66,6 +61,11 @@ export const TOOLS = [
     name: "Blood Test Log",
     href: "https://bloodtest.ryanalvita.com",
     description: "Track glucose, cholesterol and uric acid",
+  },
+  {
+    name: "Appendix",
+    href: "https://appendix.ryanalvita.com",
+    description: "Images to a captioned MS Word appendix",
   },
   {
     name: "Pilih SMA",
