@@ -36,7 +36,7 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     id: "settings",
     q: "Which paper sizes and image widths can I use?",
-    a: "A4, Letter and Legal. Image width runs from 8 to 20 cm and the caption can go above or below the image. An image is never made wider than the text area of the page or taller than one page.",
+    a: "A4, Letter and Legal. Image width runs from 8 to 20 cm and the caption can go above or below the image, aligned left, center or right. An image is never made wider than the text area of the page or taller than one page.",
   },
   {
     id: "formats",

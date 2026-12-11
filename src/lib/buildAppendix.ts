@@ -25,9 +25,7 @@ export interface AppendixImage {
 const PX_PER_CM = 96 / 2.54;
 const TWIPS_PER_CM = 1440 / 2.54;
 
-function caption(text: string): Paragraph {
-  return new Paragraph({ style: "Caption", children: [new TextRun(text)] });
-}
+const ALIGNMENT = { left: AlignmentType.LEFT, center: AlignmentType.CENTER, right: AlignmentType.RIGHT } as const;
 
 const pageBreak = () => new Paragraph({ children: [new PageBreak()] });
 
@@ -37,7 +35,9 @@ export function buildAppendixDocument(images: AppendixImage[], opts: AppendixOpt
 
   images.forEach((img, i) => {
     const text = captionText(i + 1, img.name);
-    if (opts.captionPosition === "top") children.push(caption(text));
+    const caption = () =>
+      new Paragraph({ style: "Caption", alignment: ALIGNMENT[opts.captionAlign], children: [new TextRun(text)] });
+    if (opts.captionPosition === "top") children.push(caption());
 
     const size = imageSizeCm(img, opts);
     children.push(
@@ -56,7 +56,7 @@ export function buildAppendixDocument(images: AppendixImage[], opts: AppendixOpt
       }),
     );
 
-    if (opts.captionPosition === "bottom") children.push(caption(text));
+    if (opts.captionPosition === "bottom") children.push(caption());
     if (i < images.length - 1) children.push(pageBreak());
   });
 

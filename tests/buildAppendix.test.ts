@@ -13,7 +13,7 @@ const PNG = Uint8Array.from(
 const img = (name: string, width = 100, height = 50): AppendixImage => ({ name, data: PNG, kind: "png", width, height });
 
 async function docXml(images: AppendixImage[], opts = {}) {
-  const doc = buildAppendixDocument(images, { imageWidthCm: 15, paperSize: "A4", captionPosition: "bottom", ...opts });
+  const doc = buildAppendixDocument(images, { imageWidthCm: 15, paperSize: "A4", captionPosition: "bottom", captionAlign: "left", ...opts });
   const zip = await JSZip.loadAsync(await Packer.toBuffer(doc));
   return zip.file("word/document.xml")!.async("string");
 }
@@ -28,14 +28,14 @@ describe("captionText", () => {
 
 describe("imageSizeCm", () => {
   it("uses the requested width and keeps the ratio", () => {
-    const s = imageSizeCm({ width: 200, height: 100 }, { imageWidthCm: 15, paperSize: "A4", captionPosition: "bottom" });
+    const s = imageSizeCm({ width: 200, height: 100 }, { imageWidthCm: 15, paperSize: "A4", captionPosition: "bottom", captionAlign: "left" });
     expect(s.width).toBeCloseTo(15);
     expect(s.height).toBeCloseTo(7.5);
   });
   it("never exceeds the text width or page height", () => {
-    const wide = imageSizeCm({ width: 100, height: 100 }, { imageWidthCm: 20, paperSize: "A4", captionPosition: "bottom" });
+    const wide = imageSizeCm({ width: 100, height: 100 }, { imageWidthCm: 20, paperSize: "A4", captionPosition: "bottom", captionAlign: "left" });
     expect(wide.width).toBeLessThanOrEqual(15.92 + 1e-9);
-    const tall = imageSizeCm({ width: 100, height: 1000 }, { imageWidthCm: 15, paperSize: "A4", captionPosition: "bottom" });
+    const tall = imageSizeCm({ width: 100, height: 1000 }, { imageWidthCm: 15, paperSize: "A4", captionPosition: "bottom", captionAlign: "left" });
     expect(tall.height).toBeLessThanOrEqual(29.7 - 5.08 - 2 + 1e-9);
   });
 });
@@ -53,6 +53,13 @@ describe("document", () => {
     expect(bottom.indexOf("<w:drawing>")).toBeLessThan(bottom.indexOf("Figure 1: a"));
     const top = await docXml([img("a.png")], { captionPosition: "top" });
     expect(top.indexOf("Figure 1: a")).toBeLessThan(top.indexOf("<w:drawing>"));
+  });
+  it("aligns captions left, center or right", async () => {
+    for (const align of ["left", "center", "right"]) {
+      const xml = await docXml([img("a.png")], { captionAlign: align });
+      const cap = xml.slice(xml.indexOf('w:val="Caption"'), xml.indexOf("Figure 1: a"));
+      expect(cap).toContain(`<w:jc w:val="${align === "left" ? "left" : align}"`);
+    }
   });
   it("uses the Caption style and the chosen paper size", async () => {
     const xml = await docXml([img("a.png")], { paperSize: "Letter" });

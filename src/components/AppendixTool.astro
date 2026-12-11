@@ -27,11 +27,19 @@
           <option value="top">Above the image</option>
         </select>
       </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="captionAlign" class="text-sm font-semibold">Caption alignment</label>
+        <select id="captionAlign" class="field">
+          <option value="left">Left</option>
+          <option value="center">Center</option>
+          <option value="right">Right</option>
+        </select>
+      </div>
       <figure class="m-0 flex flex-col items-center gap-2 rounded-2xl bg-bg p-4">
         <div id="page" class="relative w-full max-w-[13rem] overflow-hidden rounded-sm border border-line-strong bg-white shadow-sm" aria-hidden="true">
           <div id="margins" class="absolute border border-dashed" style="border-color:#cbd5e1"></div>
           <div id="pageImage" class="absolute grid place-items-center overflow-hidden" style="background:#cfe0ec"></div>
-          <div id="pageCaption" class="absolute right-0 left-0 text-center" style="font:italic 7px/1 sans-serif;color:#44546a"></div>
+          <div id="pageCaption" class="absolute" style="font:italic 7px/1 sans-serif;color:#44546a"></div>
         </div>
         <figcaption id="pageLabel" class="text-center text-xs text-muted"></figcaption>
       </figure>
@@ -81,7 +89,7 @@
 </style>
 
 <script>
-  import { captionText, imageSizeCm, MARGIN_CM, PAPER_SIZES_CM, type CaptionPosition, type PaperSize } from "../lib/page";
+  import { captionText, imageSizeCm, MARGIN_CM, PAPER_SIZES_CM, type CaptionAlign, type CaptionPosition, type PaperSize } from "../lib/page";
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const fileInput = $<HTMLInputElement>("fileInput");
@@ -104,7 +112,8 @@
     const paper = $<HTMLSelectElement>("paperSize").value as PaperSize;
     const pos = $<HTMLSelectElement>("captionPosition").value as CaptionPosition;
     const [pw, ph] = PAPER_SIZES_CM[paper];
-    const size = imageSizeCm({ width: 1, height: PREVIEW_RATIO }, { imageWidthCm: Number(width.value), paperSize: paper, captionPosition: pos });
+    const align = $<HTMLSelectElement>("captionAlign").value as CaptionAlign;
+    const size = imageSizeCm({ width: 1, height: PREVIEW_RATIO }, { imageWidthCm: Number(width.value), paperSize: paper, captionPosition: pos, captionAlign: align });
     const x = (cm: number) => `${(cm / pw) * 100}%`;
     const y = (cm: number) => `${(cm / ph) * 100}%`;
     const imgTop = pos === "top" ? MARGIN_CM + CAPTION_LINE_CM : MARGIN_CM;
@@ -113,11 +122,12 @@
     Object.assign($("pageImage").style, { width: x(size.width), height: y(size.height), left: x((pw - size.width) / 2), top: y(imgTop) });
     const caption = $("pageCaption");
     caption.textContent = captionText(1, "file name.png");
+    Object.assign(caption.style, { left: x(MARGIN_CM), right: x(MARGIN_CM), textAlign: align });
     caption.style.top = pos === "top" ? y(MARGIN_CM) : y(imgTop + size.height + 0.2);
     $("pageLabel").textContent = `${paper}, image ${width.value} cm wide`;
   }
 
-  ["paperSize", "captionPosition", "imageWidth"].forEach((id) => $(id).addEventListener("input", drawPreview));
+  ["paperSize", "captionPosition", "captionAlign", "imageWidth"].forEach((id) => $(id).addEventListener("input", drawPreview));
 
   function move(from: number, to: number, focusHandle = false) {
     if (to < 0 || to >= files.length || from === to) return;
@@ -288,6 +298,7 @@
         imageWidthCm: Number(width.value),
         paperSize: $<HTMLSelectElement>("paperSize").value as PaperSize,
         captionPosition: $<HTMLSelectElement>("captionPosition").value as CaptionPosition,
+        captionAlign: $<HTMLSelectElement>("captionAlign").value as CaptionAlign,
       });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");

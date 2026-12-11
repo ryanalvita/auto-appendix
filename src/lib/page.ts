@@ -10,11 +10,13 @@ export const PAPER_SIZES_CM = {
 
 export type PaperSize = keyof typeof PAPER_SIZES_CM;
 export type CaptionPosition = "top" | "bottom";
+export type CaptionAlign = "left" | "center" | "right";
 
 export interface AppendixOptions {
   imageWidthCm: number; // 8 to 20
   paperSize: PaperSize;
   captionPosition: CaptionPosition;
+  captionAlign: CaptionAlign; // relative to the text area of the page
 }
 
 export const MARGIN_CM = 2.54; // the page margin of the original python-docx template (1 inch)
