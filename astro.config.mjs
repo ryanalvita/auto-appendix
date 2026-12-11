@@ -9,6 +9,7 @@ export default defineConfig({
   site: SITE.url,
   integrations: [sitemap()],
   vite: {
-    plugins: [tailwindcss()],
+    // Cast: vitest ships its own copy of vite, so the plugin types would not match otherwise.
+    plugins: [/** @type {any} */ (tailwindcss())],
   },
 });

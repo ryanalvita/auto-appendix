@@ -126,6 +126,17 @@
     }
   }
 
+  /* Select boxes and text inputs. 48px tall for phones. */
+  .field {
+    min-height: 3rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.75rem;
+    background: var(--card);
+    color: var(--ink);
+    padding: 0 0.75rem;
+    font-size: 1rem;
+  }
+
   .btn {
     display: inline-flex;
     align-items: center;

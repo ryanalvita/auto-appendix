@@ -4,6 +4,7 @@
 // Run it from the site's root after `npm run build`. Exit code 1 if any check fails.
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const args = process.argv.slice(2);
 const opt = (name, def) => {
@@ -112,7 +113,22 @@ for (const f of redirects) {
 check(files.some((f) => f.endsWith("sitemap-index.xml")), "sitemap-index.xml exists");
 const robots = join(dist, "robots.txt");
 check(existsSync(robots) && read(robots).includes(`Sitemap: ${origin}/sitemap-index.xml`), "robots.txt lists the sitemap on this domain");
-check(existsSync(join(dist, "favicon.svg")), "favicon.svg exists");
+const favicon = join(dist, "favicon.svg");
+check(existsSync(favicon), "favicon.svg exists");
+if (existsSync(favicon) && existsSync(join(dist, "index.html"))) {
+  // The tab icon must be the accent color: compare it with the --h and --c on <html>.
+  const style = read(join(dist, "index.html")).match(/<html[^>]*style="([^"]*)"/)?.[1] ?? "";
+  const h = Number(style.match(/--h:\s*([\d.]+)/)?.[1]);
+  const c = Number(style.match(/--c:\s*([\d.]+)/)?.[1] ?? 1);
+  try {
+    const { oklchToHex } = await import(pathToFileURL(join(process.cwd(), "src/lib/color.ts")).href);
+    const want = oklchToHex(0.628, 0.199 * c, h);
+    const got = read(favicon).match(/fill="(#[0-9a-fA-F]{6})"/)?.[1]?.toLowerCase();
+    check(got === want, `favicon.svg color matches the accent (${got} vs ${want})`);
+  } catch (e) {
+    console.log(`INFO  favicon color not checked (${e.message})`);
+  }
+}
 const og = join(dist, "og-image.png");
 if (existsSync(og)) {
   const b = readFileSync(og);

@@ -1,0 +1,22 @@
+---
+// A "How it works" row of numbered steps. Cards wrap into rows of at most three.
+// Usage: <Steps items={[{ t: "Step title", d: "One or two short sentences." }]} />
+interface Props {
+  items: { t: string; d: string }[];
+  title?: string;
+}
+const { items, title = "How it works" } = Astro.props;
+---
+
+<section id="how-it-works" class="page pb-16">
+  <h2 class="mb-6 text-3xl font-bold">{title}</h2>
+  <ol class="grid list-none gap-4 p-0 md:grid-cols-2 lg:grid-cols-3">
+    {items.map((s, i) => (
+      <li class="rounded-2xl border border-line bg-card p-5">
+        <p class="mb-2 text-sm font-semibold text-accent-text">Step {i + 1}</p>
+        <h3 class="mb-2 text-lg font-bold">{s.t}</h3>
+        <p class="text-muted">{s.d}</p>
+      </li>
+    ))}
+  </ol>
+</section>
