@@ -1,62 +1,64 @@
 ---
-import ToolShell from "./ToolShell.astro";
 ---
 
-<ToolShell>
-  <Fragment slot="controls">
-    <div class="flex flex-col gap-1.5">
-      <label for="paperSize" class="text-sm font-semibold">Paper size</label>
-      <select id="paperSize" class="field">
-        <option value="A4">A4 (21 x 29.7 cm)</option>
-        <option value="Letter">Letter (21.6 x 27.9 cm)</option>
-        <option value="Legal">Legal (21.6 x 35.6 cm)</option>
-      </select>
+<section id="tool" class="page pt-4 pb-20">
+  <div class="grid gap-6 rounded-[1.25rem] border border-line bg-card p-5 md:p-7 lg:grid-cols-[19rem_1fr] lg:gap-8">
+    <!-- Left: page setup with a live preview of the page -->
+    <div class="flex flex-col gap-5">
+      <h2 class="text-lg font-bold">Page setup</h2>
+      <div class="flex flex-col gap-1.5">
+        <label for="paperSize" class="text-sm font-semibold">Paper size</label>
+        <select id="paperSize" class="field">
+          <option value="A4">A4 (21 x 29.7 cm)</option>
+          <option value="Letter">Letter (21.6 x 27.9 cm)</option>
+          <option value="Legal">Legal (21.6 x 35.6 cm)</option>
+        </select>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="imageWidth" class="flex justify-between text-sm font-semibold">
+          <span>Image width</span><span id="widthValue" class="text-muted">15 cm</span>
+        </label>
+        <input id="imageWidth" type="range" min="8" max="20" step="0.5" value="15" class="h-12 w-full accent-[var(--accent-text)]" />
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="captionPosition" class="text-sm font-semibold">Caption position</label>
+        <select id="captionPosition" class="field">
+          <option value="bottom">Below the image</option>
+          <option value="top">Above the image</option>
+        </select>
+      </div>
+      <figure class="m-0 flex flex-col items-center gap-2 rounded-2xl bg-bg p-4">
+        <div id="page" class="relative w-full max-w-[13rem] overflow-hidden rounded-sm border border-line-strong bg-white shadow-sm" aria-hidden="true">
+          <div id="margins" class="absolute border border-dashed" style="border-color:#cbd5e1"></div>
+          <div id="pageCaptionTop" class="absolute right-0 left-0 hidden text-center" style="font:italic 7px/1 sans-serif;color:#44546a"></div>
+          <div id="pageImage" class="absolute grid place-items-center overflow-hidden" style="background:#cfe0ec"></div>
+          <div id="pageCaptionBottom" class="absolute right-0 left-0 text-center" style="font:italic 7px/1 sans-serif;color:#44546a"></div>
+        </div>
+        <figcaption id="pageLabel" class="text-center text-xs text-muted"></figcaption>
+      </figure>
     </div>
-    <div class="flex flex-col gap-1.5">
-      <label for="imageWidth" class="flex justify-between text-sm font-semibold">
-        <span>Image width</span><span id="widthValue" class="text-muted">15 cm</span>
-      </label>
-      <input id="imageWidth" type="range" min="8" max="20" step="0.5" value="15" class="h-12 w-full accent-[var(--accent-text)]" />
-    </div>
-    <div class="flex flex-col gap-1.5">
-      <label for="captionPosition" class="text-sm font-semibold">Caption position</label>
-      <select id="captionPosition" class="field">
-        <option value="bottom">Below the image</option>
-        <option value="top">Above the image</option>
-      </select>
-    </div>
-    <button id="createBtn" type="button" class="btn btn-primary" disabled>Create MS Word file</button>
-    <button id="resetBtn" type="button" class="btn btn-ghost" disabled>Clear images</button>
-    <p id="status" class="min-h-[1.5rem] text-sm text-muted" role="status" aria-live="polite"></p>
-  </Fragment>
 
-  <Fragment slot="result">
-    <div class="flex w-full flex-col gap-3">
+    <!-- Right: the images, then the action -->
+    <div class="flex min-w-0 flex-col gap-4">
+      <h2 class="text-lg font-bold">Your images</h2>
       <label
         id="dropZone"
         for="fileInput"
-        class="grid min-h-40 cursor-pointer place-items-center rounded-2xl border border-dashed border-line-strong p-6 text-center text-muted transition-colors hover:border-accent-text focus-within:outline-2 focus-within:outline-accent-text"
+        class="grid min-h-36 cursor-pointer place-items-center rounded-2xl border border-dashed border-line-strong p-6 text-center text-muted transition-colors hover:border-accent-text focus-within:outline-2 focus-within:outline-accent-text"
       >
         <span><strong class="text-ink">Choose images</strong> or drop them here<br /><span class="text-sm">PNG, JPG, GIF, BMP, WebP and more</span></span>
         <input id="fileInput" type="file" accept="image/*" multiple class="sr-only" />
       </label>
-      <div class="flex flex-wrap items-start gap-4">
-        <ol id="fileList" class="m-0 flex max-h-[26rem] min-w-[12rem] flex-1 list-none flex-col gap-2 overflow-y-auto p-0"></ol>
-        <figure class="m-0 flex w-44 shrink-0 flex-col items-center gap-2">
-          <div id="page" class="relative w-full overflow-hidden rounded-sm border border-line-strong bg-white shadow-sm" aria-hidden="true">
-            <div id="margins" class="absolute border border-dashed" style="border-color:#cbd5e1"></div>
-            <div id="pageCaptionTop" class="absolute right-0 left-0 hidden text-center" style="font:italic 7px/1 sans-serif;color:#44546a"></div>
-            <div id="pageImage" class="absolute grid place-items-center overflow-hidden" style="background:#cfe0ec"></div>
-            <div id="pageCaptionBottom" class="absolute right-0 left-0 text-center" style="font:italic 7px/1 sans-serif;color:#44546a"></div>
-          </div>
-          <figcaption id="pageLabel" class="text-center text-xs text-muted"></figcaption>
-        </figure>
+      <ol id="fileList" class="m-0 grid max-h-[22rem] list-none gap-2 overflow-y-auto p-0 sm:grid-cols-2"></ol>
+      <div class="mt-auto flex flex-wrap items-center gap-3 pt-2">
+        <button id="createBtn" type="button" class="btn btn-primary" disabled>Create MS Word file</button>
+        <button id="resetBtn" type="button" class="btn btn-ghost" disabled>Clear images</button>
+        <p id="status" class="min-h-[1.5rem] text-sm text-muted" role="status" aria-live="polite"></p>
       </div>
+      <p class="text-sm text-muted">Images are added in the order you select them. Nothing leaves your device.</p>
     </div>
-  </Fragment>
-
-  <Fragment slot="caption">Images are added in the order you select them. Nothing leaves your device.</Fragment>
-</ToolShell>
+  </div>
+</section>
 
 <style>
   .field {

@@ -23,12 +23,12 @@ export const SITE = {
 
   hero: {
     eyebrow: "Free MS Word appendix maker",
-    headlineBefore: "Turn your images into a captioned ",
+    headlineBefore: "Turn your images\ninto a captioned\n",
     headlineHighlight: "MS Word appendix",
     headlineAfter: ".",
     subtitle:
       "Add your images and get an MS Word file with one figure per page and a caption from each file name.",
-    primaryCta: { label: "Add images", href: "#tool" },
+    primaryCta: { label: "Create appendix", href: "#tool" },
     secondaryCta: { label: "How it works", href: "#how-it-works" },
   },
 
