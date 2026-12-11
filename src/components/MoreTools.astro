@@ -1,0 +1,37 @@
+---
+import { otherTools } from "../config/site";
+---
+
+{
+  otherTools.length > 0 && (
+    <details class="more-tools relative">
+      <summary class="flex items-center gap-1.5 border-b-2 border-transparent py-1.5 text-ink">
+        More tools
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l4 4 4-4" /></svg>
+      </summary>
+      <div class="absolute right-0 top-[calc(100%+10px)] z-10 flex w-72 flex-col rounded-2xl border border-line bg-card p-2 shadow-xl shadow-black/10">
+        {otherTools.map((t) => (
+          <a href={t.href} class="rounded-lg px-3 py-2.5 font-semibold text-ink no-underline hover:bg-bg">
+            {t.name}
+            <span class="mt-0.5 block text-sm font-normal text-muted">{t.description}</span>
+          </a>
+        ))}
+      </div>
+    </details>
+  )
+}
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>("details.more-tools");
+  if (menu) {
+    document.addEventListener("click", (e) => {
+      if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && menu.open) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    });
+  }
+</script>

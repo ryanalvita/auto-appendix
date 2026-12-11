@@ -1,0 +1,22 @@
+---
+// Layout for the tool itself: controls on the left, result on the right.
+// Usage:
+//   <ToolShell>
+//     <Fragment slot="controls">...inputs...</Fragment>
+//     <Fragment slot="result">...chart or table...</Fragment>
+//     <Fragment slot="caption">One line under the result</Fragment>
+//   </ToolShell>
+---
+
+<section id="tool" class="page pt-4 pb-20">
+  <div class="flex flex-wrap gap-8 rounded-[1.25rem] border border-line bg-card p-6 md:p-7">
+    <div class="flex min-w-[16rem] flex-1 flex-col gap-5">
+      <h2 class="text-lg font-bold">Configuration</h2>
+      <slot name="controls" />
+    </div>
+    <div class="flex min-h-[22rem] min-w-[18rem] flex-[2] flex-col items-center justify-center gap-4">
+      <slot name="result" />
+      <p class="text-sm text-muted"><slot name="caption" /></p>
+    </div>
+  </div>
+</section>

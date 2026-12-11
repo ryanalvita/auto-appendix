@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Utilities such as bg-accent, text-muted, border-line come from these. */
+@theme inline {
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-display: "Gabarito Variable", "Be Vietnam Pro", system-ui, sans-serif;
+
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-deep: var(--accent-deep);
+  --color-accent-soft: var(--accent-soft);
+  --color-highlight: var(--highlight);
+  --color-btn: var(--btn-bg);
+  --color-btn-fg: var(--btn-fg);
+}
+
+/*
+ * Light theme. --h (the accent hue) is set per site from SITE.accentHue
+ * (see BaseLayout.astro). Lightness and chroma are fixed so contrast stays
+ * about the same for any hue; re-check it for yellow and green hues.
+ */
+:root {
+  --h: 317;
+  --c: 1; /* chroma multiplier, 1 = vivid; lower for a greyer accent (SITE.accentChroma) */
+
+  --bg: oklch(0.984 0.004 var(--h));
+  --card: #ffffff;
+  --ink: #0e141b;
+  --muted: #475569;
+  --line: oklch(0.925 0.014 var(--h));
+  --line-strong: oklch(0.86 0.025 var(--h));
+
+  --accent: oklch(0.628 calc(0.199 * var(--c)) var(--h));
+  --accent-text: oklch(0.5 calc(0.2 * var(--c)) var(--h)); /* links, markers: about 6.6:1 on white */
+  --accent-deep: oklch(0.376 calc(0.148 * var(--c)) var(--h));
+  --accent-soft: oklch(0.836 calc(0.095 * var(--c)) var(--h));
+  --highlight: oklch(0.814 calc(0.101 * var(--c)) var(--h));
+
+  --btn-bg: #0e141b;
+  --btn-fg: #ffffff;
+
+  color-scheme: light;
+}
+
+/* Dark theme: the same neutrals as ryanalvita.com. */
+.dark {
+  --bg: #0e141b;
+  --card: #151d27;
+  --ink: #e2e8f0;
+  --muted: #94a3b8;
+  --line: #243040;
+  --line-strong: #34445a;
+
+  --accent-text: oklch(0.727 calc(0.138 * var(--c)) var(--h));
+  --accent-deep: oklch(0.518 calc(0.175 * var(--c)) var(--h));
+  --highlight: oklch(0.457 calc(0.166 * var(--c)) var(--h));
+
+  --btn-bg: var(--accent);
+  --btn-fg: #0e141b;
+
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+  }
+  a {
+    color: var(--accent-text);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 3px;
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  /* The highlighter swipe behind a key phrase in a headline. */
+  .highlight {
+    background: linear-gradient(
+      transparent 56%,
+      var(--highlight) 56%,
+      var(--highlight) 92%,
+      transparent 92%
+    );
+    padding: 0 0.12em;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding: 0.8rem 1.5rem;
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.25;
+    text-decoration: none;
+    cursor: pointer;
+    transition: opacity 150ms ease, background-color 150ms ease;
+  }
+  .btn-primary {
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+  }
+  .btn-primary:hover {
+    opacity: 0.88;
+  }
+  .btn-ghost {
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+  }
+  .btn-ghost:hover {
+    background: var(--card);
+  }
+
+  /* Rich FAQ answers (HTML from faq.ts). */
+  .faq-body > * + * {
+    margin-top: 0.75rem;
+  }
+  .faq-body ul,
+  .faq-body ol {
+    padding-left: 1.25rem;
+  }
+  .faq-body ul {
+    list-style: disc;
+  }
+  .faq-body ol {
+    list-style: decimal;
+  }
+  .faq-body li + li {
+    margin-top: 0.4rem;
+  }
+  .faq-body strong {
+    color: var(--ink);
+  }
+
+  .page {
+    width: 100%;
+    max-width: 67.5rem;
+    margin-inline: auto;
+    padding-inline: 2rem;
+  }
+  @media (max-width: 40rem) {
+    .page {
+      padding-inline: 1.25rem;
+    }
+  }
+}

@@ -1,0 +1,155 @@
+---
+import ToolShell from "./ToolShell.astro";
+---
+
+<ToolShell>
+  <Fragment slot="controls">
+    <div class="flex flex-col gap-1.5">
+      <label for="paperSize" class="text-sm font-semibold">Paper size</label>
+      <select id="paperSize" class="field">
+        <option value="A4">A4 (21 x 29.7 cm)</option>
+        <option value="Letter">Letter (21.6 x 27.9 cm)</option>
+        <option value="Legal">Legal (21.6 x 35.6 cm)</option>
+      </select>
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label for="imageWidth" class="flex justify-between text-sm font-semibold">
+        <span>Image width</span><span id="widthValue" class="text-muted">15 cm</span>
+      </label>
+      <input id="imageWidth" type="range" min="8" max="20" step="0.5" value="15" class="h-12 w-full accent-[var(--accent-text)]" />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label for="captionPosition" class="text-sm font-semibold">Caption position</label>
+      <select id="captionPosition" class="field">
+        <option value="bottom">Below the image</option>
+        <option value="top">Above the image</option>
+      </select>
+    </div>
+    <button id="createBtn" type="button" class="btn btn-primary" disabled>Create Word file</button>
+    <button id="resetBtn" type="button" class="btn btn-ghost" disabled>Clear images</button>
+    <p id="status" class="min-h-[1.5rem] text-sm text-muted" role="status" aria-live="polite"></p>
+  </Fragment>
+
+  <Fragment slot="result">
+    <div class="flex w-full flex-col gap-3">
+      <label
+        id="dropZone"
+        for="fileInput"
+        class="grid min-h-40 cursor-pointer place-items-center rounded-2xl border border-dashed border-line-strong p-6 text-center text-muted transition-colors hover:border-accent-text focus-within:outline-2 focus-within:outline-accent-text"
+      >
+        <span><strong class="text-ink">Choose images</strong> or drop them here<br /><span class="text-sm">PNG, JPG, GIF, BMP, WebP and more</span></span>
+        <input id="fileInput" type="file" accept="image/*" multiple class="sr-only" />
+      </label>
+      <ol id="fileList" class="m-0 flex max-h-[26rem] list-none flex-col gap-2 overflow-y-auto p-0"></ol>
+    </div>
+  </Fragment>
+
+  <Fragment slot="caption">Images are added in the order you select them. Nothing leaves your device.</Fragment>
+</ToolShell>
+
+<style>
+  .field {
+    min-height: 3rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.75rem;
+    background: var(--card);
+    color: var(--ink);
+    padding: 0 0.75rem;
+    font-size: 1rem;
+  }
+</style>
+
+<script>
+  import { buildAppendixBlob, captionText, type CaptionPosition, type PaperSize } from "../lib/buildAppendix";
+  import { prepareImages } from "../lib/prepareImages";
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const fileInput = $<HTMLInputElement>("fileInput");
+  const dropZone = $("dropZone");
+  const list = $("fileList");
+  const createBtn = $<HTMLButtonElement>("createBtn");
+  const resetBtn = $<HTMLButtonElement>("resetBtn");
+  const status = $("status");
+  const width = $<HTMLInputElement>("imageWidth");
+
+  let files: File[] = [];
+  let urls: string[] = [];
+
+  function render() {
+    urls.forEach(URL.revokeObjectURL);
+    urls = files.map((f) => URL.createObjectURL(f));
+    list.replaceChildren(
+      ...files.map((f, i) => {
+        const li = document.createElement("li");
+        li.className = "flex items-center gap-3 rounded-xl border border-line p-2";
+        const img = document.createElement("img");
+        img.src = urls[i];
+        img.alt = "";
+        img.className = "size-12 shrink-0 rounded-lg object-cover";
+        const span = document.createElement("span");
+        span.className = "min-w-0 flex-1 truncate text-sm";
+        span.textContent = captionText(i + 1, f.name);
+        li.append(img, span);
+        return li;
+      }),
+    );
+    createBtn.disabled = files.length === 0;
+    resetBtn.disabled = files.length === 0;
+    status.textContent = files.length ? `${files.length} image${files.length > 1 ? "s" : ""} ready` : "";
+  }
+
+  function add(list: FileList | null) {
+    if (!list) return;
+    const images = Array.from(list).filter((f) => f.type.startsWith("image/"));
+    files = files.concat(images);
+    render();
+  }
+
+  fileInput.addEventListener("change", () => {
+    add(fileInput.files);
+    fileInput.value = "";
+  });
+  resetBtn.addEventListener("click", () => {
+    files = [];
+    render();
+  });
+  width.addEventListener("input", () => ($("widthValue").textContent = `${width.value} cm`));
+
+  dropZone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropZone.classList.add("border-accent-text");
+  });
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("border-accent-text"));
+  dropZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropZone.classList.remove("border-accent-text");
+    add(e.dataTransfer?.files ?? null);
+  });
+
+  createBtn.addEventListener("click", async () => {
+    createBtn.disabled = true;
+    status.textContent = "Creating the Word file...";
+    try {
+      const images = await prepareImages(files);
+      const blob = await buildAppendixBlob(images, {
+        imageWidthCm: Number(width.value),
+        paperSize: $<HTMLSelectElement>("paperSize").value as PaperSize,
+        captionPosition: $<HTMLSelectElement>("captionPosition").value as CaptionPosition,
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "appendix.docx";
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      status.textContent = "Done. appendix.docx was downloaded.";
+    } catch (err) {
+      console.error(err);
+      status.textContent = "Something went wrong. Check that every file is a valid image and try again.";
+    } finally {
+      createBtn.disabled = files.length === 0;
+    }
+  });
+</script>

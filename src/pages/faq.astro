@@ -1,0 +1,25 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import FAQList from "../components/FAQList.astro";
+import { FAQ_ITEMS } from "../data/faq";
+import { faqJsonLd } from "../lib/seo";
+import { SITE } from "../config/site";
+---
+
+<BaseLayout
+  title={`${SITE.name} FAQ: questions, feedback and support`}
+  description={`Answers about ${SITE.name}, plus how to send feedback, report a bug or support the project.`}
+  jsonLd={[faqJsonLd(FAQ_ITEMS)]}
+>
+  <section class="page pt-16 pb-24">
+    <div class="max-w-3xl">
+      <h1 class="mb-3 text-5xl leading-tight font-bold md:text-6xl">
+        Frequently asked <span class="highlight">questions</span>
+      </h1>
+      <p class="mb-9 text-lg text-muted">
+        Feedback and support are here too. Can't find your answer? <a href={SITE.links.email} class="font-semibold">Send an email</a>.
+      </p>
+      <FAQList items={FAQ_ITEMS} />
+    </div>
+  </section>
+</BaseLayout>

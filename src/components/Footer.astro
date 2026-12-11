@@ -1,0 +1,30 @@
+---
+import { SITE, otherTools } from "../config/site";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line">
+  <div class="page flex flex-wrap items-center justify-between gap-x-10 gap-y-3 py-8 text-sm text-muted">
+    <p>
+      &copy; {year}
+      <a
+        href={SITE.author.url}
+        class="text-muted underline decoration-line-strong underline-offset-4 hover:text-ink hover:decoration-current"
+        >{SITE.author.name}</a
+      >
+    </p>
+    {
+      otherTools.length > 0 && (
+        <div>
+          <div class="mb-3 text-[0.8125rem] font-semibold tracking-widest text-muted uppercase">More tools</div>
+          <ul class="flex flex-col gap-2 text-[0.9375rem]">
+            {otherTools.map((t) => (
+              <li><a href={t.href}>{t.name}</a></li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </div>
+</footer>
