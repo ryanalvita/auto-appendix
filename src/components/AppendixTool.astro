@@ -51,16 +51,22 @@
       </label>
       <ol id="fileList" class="m-0 grid max-h-[22rem] list-none gap-2 overflow-y-auto p-0 "></ol>
       <div class="mt-auto flex flex-wrap items-center gap-3 pt-2">
-        <button id="createBtn" type="button" class="btn btn-primary" disabled>Create MS Word file</button>
+        <button id="createBtn" type="button" class="btn btn-primary" disabled>Create appendix</button>
         <button id="resetBtn" type="button" class="btn btn-ghost" disabled>Clear images</button>
         <p id="status" class="min-h-[1.5rem] text-sm text-muted" role="status" aria-live="polite"></p>
       </div>
-      <p class="text-sm text-muted">Drag images, or use the arrows, to set the order. Nothing leaves your device.</p>
+      <p class="text-sm text-muted">Drag the handle to set the order. Nothing leaves your device.</p>
     </div>
   </div>
 </section>
 
 <style>
+  :global(li.drag-lift) {
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+    border-color: var(--accent-text);
+    position: relative;
+    z-index: 1;
+  }
   .field {
     min-height: 3rem;
     border: 1px solid var(--line-strong);
@@ -144,27 +150,58 @@
   }
   ["paperSize", "captionPosition", "imageWidth"].forEach((id) => $(id).addEventListener("input", drawPreview));
 
-  function move(from: number, to: number, focus?: string) {
+  function move(from: number, to: number, focusHandle = false) {
     if (to < 0 || to >= files.length || from === to) return;
     const [f] = files.splice(from, 1);
     files.splice(to, 0, f);
     render();
-    if (focus) list.querySelector<HTMLElement>(`[data-i="${to}"] [data-act="${focus}"]`)?.focus();
+    if (focusHandle) list.querySelector<HTMLElement>(`[data-i="${to}"] [data-act="handle"]`)?.focus();
   }
 
-  function iconButton(label: string, act: string, text: string, onClick: () => void) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.dataset.act = act;
-    b.setAttribute("aria-label", label);
-    b.title = label;
-    b.textContent = text;
-    b.className = "grid size-11 shrink-0 place-items-center rounded-lg border border-line text-lg text-muted hover:border-accent-text hover:text-ink disabled:opacity-30 disabled:hover:border-line";
-    b.addEventListener("click", onClick);
-    return b;
+  // Show the current order (badge and caption) for every row, from the DOM order.
+  function renumber() {
+    list.querySelectorAll<HTMLElement>("li").forEach((li, n) => {
+      li.querySelector<HTMLElement>("[data-badge]")!.textContent = String(n + 1);
+      li.querySelector<HTMLElement>("[data-caption]")!.textContent = captionText(n + 1, li.dataset.name ?? "");
+    });
   }
 
-  let dragFrom = -1;
+  // Pointer-based drag (mouse, pen and touch). The grip handle starts the drag.
+  function startDrag(li: HTMLElement, e: PointerEvent) {
+    e.preventDefault();
+    const handle = e.currentTarget as HTMLElement;
+    try {
+      handle.setPointerCapture(e.pointerId);
+    } catch {
+      // Not all pointers can be captured; the window listeners below still work.
+    }
+    li.classList.add("drag-lift");
+    const onMove = (ev: PointerEvent) => {
+      const rows = Array.from(list.querySelectorAll<HTMLElement>("li")).filter((r) => r !== li);
+      const before = rows.find((r) => {
+        const box = r.getBoundingClientRect();
+        return ev.clientY < box.top + box.height / 2;
+      });
+      if (before) list.insertBefore(li, before);
+      else list.append(li);
+      renumber();
+      // Scroll the list when the pointer is near its top or bottom edge.
+      const lb = list.getBoundingClientRect();
+      if (ev.clientY < lb.top + 24) list.scrollTop -= 12;
+      else if (ev.clientY > lb.bottom - 24) list.scrollTop += 12;
+    };
+    const onEnd = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onEnd);
+      window.removeEventListener("pointercancel", onEnd);
+      const order = Array.from(list.querySelectorAll<HTMLElement>("li")).map((r) => Number(r.dataset.i));
+      files = order.map((i) => files[i]);
+      render();
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onEnd);
+    window.addEventListener("pointercancel", onEnd);
+  }
 
   function render() {
     urls.forEach(URL.revokeObjectURL);
@@ -173,47 +210,50 @@
       ...files.map((f, i) => {
         const li = document.createElement("li");
         li.dataset.i = String(i);
-        li.draggable = true;
-        li.className = "flex cursor-grab items-center gap-2 rounded-xl border border-line p-2";
-        li.addEventListener("dragstart", (e) => {
-          dragFrom = i;
-          e.dataTransfer?.setData("text/plain", String(i));
-          li.classList.add("opacity-50");
-        });
-        li.addEventListener("dragend", () => {
-          dragFrom = -1;
-          li.classList.remove("opacity-50");
-          list.querySelectorAll("li").forEach((x) => x.classList.remove("border-accent-text"));
-        });
-        li.addEventListener("dragover", (e) => {
-          if (dragFrom < 0) return; // a file being dragged in goes to the drop zone
-          e.preventDefault();
-          li.classList.add("border-accent-text");
-        });
-        li.addEventListener("dragleave", () => li.classList.remove("border-accent-text"));
-        li.addEventListener("drop", (e) => {
-          if (dragFrom < 0) return;
-          e.preventDefault();
-          e.stopPropagation();
-          move(dragFrom, i);
-        });
+        li.dataset.name = f.name;
+        li.className = "flex items-center gap-2 rounded-xl border border-line bg-card p-2";
+
+        const badge = document.createElement("span");
+        badge.dataset.badge = "";
+        badge.className = "grid size-7 shrink-0 place-items-center rounded-full bg-highlight text-sm font-bold text-ink";
+        badge.textContent = String(i + 1);
+
         const img = document.createElement("img");
         img.src = urls[i];
         img.alt = "";
         img.draggable = false;
         img.className = "size-12 shrink-0 rounded-lg object-cover";
+
         const span = document.createElement("span");
+        span.dataset.caption = "";
         span.className = "min-w-0 flex-1 truncate text-sm";
         span.textContent = captionText(i + 1, f.name);
-        const up = iconButton(`Move ${f.name} up`, "up", "\u2191", () => move(i, i - 1, "up"));
-        const down = iconButton(`Move ${f.name} down`, "down", "\u2193", () => move(i, i + 1, "down"));
-        const del = iconButton(`Remove ${f.name}`, "del", "\u00d7", () => {
+
+        const handle = document.createElement("button");
+        handle.type = "button";
+        handle.dataset.act = "handle";
+        handle.setAttribute("aria-label", `Reorder ${f.name}. Drag, or use the up and down arrow keys.`);
+        handle.title = "Drag to reorder";
+        handle.textContent = "\u283f";
+        handle.className = "grid size-11 shrink-0 cursor-grab place-items-center rounded-lg text-xl text-muted hover:text-ink touch-none select-none";
+        handle.addEventListener("pointerdown", (e) => startDrag(li, e));
+        handle.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowUp") (e.preventDefault(), move(i, i - 1, true));
+          if (e.key === "ArrowDown") (e.preventDefault(), move(i, i + 1, true));
+        });
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.setAttribute("aria-label", `Remove ${f.name}`);
+        del.title = "Remove";
+        del.textContent = "\u00d7";
+        del.className = "grid size-11 shrink-0 place-items-center rounded-lg text-xl text-muted hover:text-ink";
+        del.addEventListener("click", () => {
           files.splice(i, 1);
           render();
         });
-        up.disabled = i === 0;
-        down.disabled = i === files.length - 1;
-        li.append(img, span, up, down, del);
+
+        li.append(badge, img, span, handle, del);
         return li;
       }),
     );
@@ -255,7 +295,7 @@
 
   createBtn.addEventListener("click", async () => {
     createBtn.disabled = true;
-    status.textContent = "Creating the MS Word file...";
+    status.textContent = "Creating the appendix...";
     try {
       const images = await prepareImages(files);
       const blob = await buildAppendixBlob(images, {
