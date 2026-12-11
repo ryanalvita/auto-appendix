@@ -26,7 +26,7 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     id: "captions",
     q: "How are the captions made?",
-    a: "Each caption is Figure, a running number, a colon and the file name without its extension. A file named RP8S plan view.png becomes Figure 1: RP8S plan view, so rename your files before adding them. The order is the order you selected the images in. Captions use the Caption style in MS Word, so you can restyle them all at once.",
+    a: "Each caption is Figure, a running number, a colon and the file name without its extension. A file named RP8S plan view.png becomes Figure 1: RP8S plan view, so rename your files before adding them. The figures follow the order of the list, which you can change by dragging an image or using its arrows. Captions use the Caption style in MS Word, so you can restyle them all at once.",
   },
   {
     id: "privacy",

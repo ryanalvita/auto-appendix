@@ -49,13 +49,13 @@
         <span><strong class="text-ink">Choose images</strong> or drop them here<br /><span class="text-sm">PNG, JPG, GIF, BMP, WebP and more</span></span>
         <input id="fileInput" type="file" accept="image/*" multiple class="sr-only" />
       </label>
-      <ol id="fileList" class="m-0 grid max-h-[22rem] list-none gap-2 overflow-y-auto p-0 sm:grid-cols-2"></ol>
+      <ol id="fileList" class="m-0 grid max-h-[22rem] list-none gap-2 overflow-y-auto p-0 "></ol>
       <div class="mt-auto flex flex-wrap items-center gap-3 pt-2">
         <button id="createBtn" type="button" class="btn btn-primary" disabled>Create MS Word file</button>
         <button id="resetBtn" type="button" class="btn btn-ghost" disabled>Clear images</button>
         <p id="status" class="min-h-[1.5rem] text-sm text-muted" role="status" aria-live="polite"></p>
       </div>
-      <p class="text-sm text-muted">Images are added in the order you select them. Nothing leaves your device.</p>
+      <p class="text-sm text-muted">Drag images, or use the arrows, to set the order. Nothing leaves your device.</p>
     </div>
   </div>
 </section>
@@ -144,21 +144,76 @@
   }
   ["paperSize", "captionPosition", "imageWidth"].forEach((id) => $(id).addEventListener("input", drawPreview));
 
+  function move(from: number, to: number, focus?: string) {
+    if (to < 0 || to >= files.length || from === to) return;
+    const [f] = files.splice(from, 1);
+    files.splice(to, 0, f);
+    render();
+    if (focus) list.querySelector<HTMLElement>(`[data-i="${to}"] [data-act="${focus}"]`)?.focus();
+  }
+
+  function iconButton(label: string, act: string, text: string, onClick: () => void) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.act = act;
+    b.setAttribute("aria-label", label);
+    b.title = label;
+    b.textContent = text;
+    b.className = "grid size-11 shrink-0 place-items-center rounded-lg border border-line text-lg text-muted hover:border-accent-text hover:text-ink disabled:opacity-30 disabled:hover:border-line";
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  let dragFrom = -1;
+
   function render() {
     urls.forEach(URL.revokeObjectURL);
     urls = files.map((f) => URL.createObjectURL(f));
     list.replaceChildren(
       ...files.map((f, i) => {
         const li = document.createElement("li");
-        li.className = "flex items-center gap-3 rounded-xl border border-line p-2";
+        li.dataset.i = String(i);
+        li.draggable = true;
+        li.className = "flex cursor-grab items-center gap-2 rounded-xl border border-line p-2";
+        li.addEventListener("dragstart", (e) => {
+          dragFrom = i;
+          e.dataTransfer?.setData("text/plain", String(i));
+          li.classList.add("opacity-50");
+        });
+        li.addEventListener("dragend", () => {
+          dragFrom = -1;
+          li.classList.remove("opacity-50");
+          list.querySelectorAll("li").forEach((x) => x.classList.remove("border-accent-text"));
+        });
+        li.addEventListener("dragover", (e) => {
+          if (dragFrom < 0) return; // a file being dragged in goes to the drop zone
+          e.preventDefault();
+          li.classList.add("border-accent-text");
+        });
+        li.addEventListener("dragleave", () => li.classList.remove("border-accent-text"));
+        li.addEventListener("drop", (e) => {
+          if (dragFrom < 0) return;
+          e.preventDefault();
+          e.stopPropagation();
+          move(dragFrom, i);
+        });
         const img = document.createElement("img");
         img.src = urls[i];
         img.alt = "";
+        img.draggable = false;
         img.className = "size-12 shrink-0 rounded-lg object-cover";
         const span = document.createElement("span");
         span.className = "min-w-0 flex-1 truncate text-sm";
         span.textContent = captionText(i + 1, f.name);
-        li.append(img, span);
+        const up = iconButton(`Move ${f.name} up`, "up", "\u2191", () => move(i, i - 1, "up"));
+        const down = iconButton(`Move ${f.name} down`, "down", "\u2193", () => move(i, i + 1, "down"));
+        const del = iconButton(`Remove ${f.name}`, "del", "\u00d7", () => {
+          files.splice(i, 1);
+          render();
+        });
+        up.disabled = i === 0;
+        down.disabled = i === files.length - 1;
+        li.append(img, span, up, down, del);
         return li;
       }),
     );
