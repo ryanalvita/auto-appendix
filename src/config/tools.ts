@@ -25,6 +25,11 @@ export const TOOLS = [
     description: "Images to a captioned MS Word appendix",
   },
   {
+    name: "Medicine",
+    href: "https://medicine.ryanalvita.com",
+    description: "Track whether you take your medicine",
+  },
+  {
     name: "Pilih SMA",
     href: "https://pilihsma.ryanalvita.com",
     description: "Explore and compare SMA data",

@@ -28,7 +28,7 @@ const ogImage = new URL("/og-image.png", SITE.url).href;
 ---
 
 <!doctype html>
-<html lang="en" style={`--h: ${SITE.accentHue}; --c: ${SITE.accentChroma ?? 1}`}>
+<html lang="en" style={`--h: ${SITE.accentHue}; --c: ${(SITE as { accentChroma?: number }).accentChroma ?? 1}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
