@@ -119,6 +119,12 @@
     );
     padding: 0 0.12em;
   }
+  /* Keep the highlighted phrase on one line when there is room. */
+  @media (min-width: 768px) {
+    h1 .highlight {
+      white-space: nowrap;
+    }
+  }
 
   .btn {
     display: inline-flex;

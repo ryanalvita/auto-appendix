@@ -16,22 +16,22 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     id: "what-does-it-do",
     q: "What does Appendix do?",
-    a: "It turns a set of images into a Word (.docx) file. The first page says Appendix, then every image gets its own page with a caption such as Figure 1: file name.",
+    a: "It turns a set of images into an MS Word (.docx) file. Every image gets its own page with a caption such as Figure 1: file name.",
   },
   {
     id: "one-image-per-page",
     q: "How do I put each image on its own page in Word?",
-    a: "Add your images here and download the file. Each figure is followed by a page break, so every image starts on a new page. You can also do this by hand in Word with Insert > Pictures and a page break after each one, which gets slow with many images.",
+    a: "Add your images here and download the file. Each figure is followed by a page break, so every image starts on a new page. Doing this by hand in MS Word means inserting each picture, adding a caption and a page break for every one, which gets slow with many images.",
   },
   {
     id: "captions",
     q: "How are the captions made?",
-    a: "Each caption is Figure, a running number, a colon and the file name without its extension. Rename your files before adding them to change the text. The order is the order you selected the images in.",
+    a: "Each caption is Figure, a running number, a colon and the file name without its extension. A file named RP8S plan view.png becomes Figure 1: RP8S plan view, so rename your files before adding them. The order is the order you selected the images in. Captions use the Caption style in MS Word, so you can restyle them all at once.",
   },
   {
     id: "privacy",
     q: "Are my images uploaded?",
-    a: "No. The Word file is built in your browser and your images never leave your device. To check, open your browser's developer tools, look at the Network tab and create a file: no image is sent anywhere.",
+    a: "No. The MS Word file is built in your browser and your images never leave your device. To check, open your browser's developer tools, look at the Network tab and create a file: no image is sent anywhere.",
   },
   {
     id: "settings",
@@ -51,7 +51,7 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     id: "pdf",
     q: "Can I get a PDF?",
-    a: "Not directly. Open the Word file and use File > Save As > PDF.",
+    a: "Not directly. Open the MS Word file and use File > Save As > PDF.",
   },
   {
     id: "feedback",

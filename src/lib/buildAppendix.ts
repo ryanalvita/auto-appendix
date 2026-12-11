@@ -79,10 +79,7 @@ const pageBreak = () => new Paragraph({ children: [new PageBreak()] });
 
 export function buildAppendixDocument(images: AppendixImage[], opts: AppendixOptions): Document {
   const [pageW, pageH] = PAPER_SIZES_CM[opts.paperSize];
-  const children: Paragraph[] = [
-    new Paragraph({ style: "Title", children: [new TextRun("Appendix")] }),
-    pageBreak(),
-  ];
+  const children: Paragraph[] = [];
 
   images.forEach((img, i) => {
     const text = captionText(i + 1, img.name);
@@ -115,15 +112,6 @@ export function buildAppendixDocument(images: AppendixImage[], opts: AppendixOpt
     styles: {
       default: { document: { run: { font: "Calibri", size: 22 } } },
       paragraphStyles: [
-        {
-          id: "Title",
-          name: "Title",
-          basedOn: "Normal",
-          next: "Normal",
-          quickFormat: true,
-          run: { size: 56, font: "Calibri Light" },
-          paragraph: { spacing: { after: 240 } },
-        },
         {
           id: "Caption",
           name: "caption",

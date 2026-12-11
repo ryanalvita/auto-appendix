@@ -6,9 +6,10 @@ import FAQSection from "../components/FAQSection.astro";
 import { webAppJsonLd } from "../lib/seo";
 
 const steps = [
-  { t: "Add your images", d: "Choose or drop PNG, JPG and other images. Name each file the way you want its caption to read." },
-  { t: "Pick paper, width and caption position", d: "A4, Letter or Legal, an image width from 8 to 20 cm, and a caption above or below each image." },
-  { t: "Download the Word file", d: "You get appendix.docx: an Appendix title page, then one figure per page with its caption." },
+  { t: "Set up the page", d: "Choose the paper size (A4, Letter or Legal), the image width from 8 to 20 cm, and whether captions go above or below the images." },
+  { t: "Name your images", d: "Each file name becomes its caption. RP8S plan view.png becomes Figure 1: RP8S plan view, so rename the files first." },
+  { t: "Add your images", d: "Choose or drop your images. They are added in the order you select them, so the figure numbers follow that order." },
+  { t: "Download the file", d: "You get Appendix.docx for MS Word, with one figure per page and its caption." },
 ];
 ---
 
@@ -18,7 +19,7 @@ const steps = [
 
   <section id="how-it-works" class="page pb-16">
     <h2 class="mb-6 text-3xl font-bold">How it works</h2>
-    <ol class="grid list-none gap-4 p-0 md:grid-cols-3">
+    <ol class="grid list-none gap-4 p-0 md:grid-cols-2 lg:grid-cols-4">
       {steps.map((s, i) => (
         <li class="rounded-2xl border border-line bg-card p-5">
           <p class="mb-2 text-sm font-semibold text-accent-text">Step {i + 1}</p>
@@ -27,10 +28,6 @@ const steps = [
         </li>
       ))}
     </ol>
-    <p class="mt-6 max-w-3xl text-muted">
-      A file named <code>RP8S plan view.png</code> becomes the caption <em>Figure 1: RP8S plan view</em>. Captions use Word's Caption style, so you can restyle them all at once in Word.
-      Inserting many pictures into Word by hand means a page break and a caption for each one. This does that in one step.
-    </p>
   </section>
 
   <FAQSection />

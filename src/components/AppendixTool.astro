@@ -25,7 +25,7 @@ import ToolShell from "./ToolShell.astro";
         <option value="top">Above the image</option>
       </select>
     </div>
-    <button id="createBtn" type="button" class="btn btn-primary" disabled>Create Word file</button>
+    <button id="createBtn" type="button" class="btn btn-primary" disabled>Create MS Word file</button>
     <button id="resetBtn" type="button" class="btn btn-ghost" disabled>Clear images</button>
     <p id="status" class="min-h-[1.5rem] text-sm text-muted" role="status" aria-live="polite"></p>
   </Fragment>
@@ -40,7 +40,18 @@ import ToolShell from "./ToolShell.astro";
         <span><strong class="text-ink">Choose images</strong> or drop them here<br /><span class="text-sm">PNG, JPG, GIF, BMP, WebP and more</span></span>
         <input id="fileInput" type="file" accept="image/*" multiple class="sr-only" />
       </label>
-      <ol id="fileList" class="m-0 flex max-h-[26rem] list-none flex-col gap-2 overflow-y-auto p-0"></ol>
+      <div class="flex flex-wrap items-start gap-4">
+        <ol id="fileList" class="m-0 flex max-h-[26rem] min-w-[12rem] flex-1 list-none flex-col gap-2 overflow-y-auto p-0"></ol>
+        <figure class="m-0 flex w-44 shrink-0 flex-col items-center gap-2">
+          <div id="page" class="relative w-full overflow-hidden rounded-sm border border-line-strong bg-white shadow-sm" aria-hidden="true">
+            <div id="margins" class="absolute border border-dashed" style="border-color:#cbd5e1"></div>
+            <div id="pageCaptionTop" class="absolute right-0 left-0 hidden text-center" style="font:italic 7px/1 sans-serif;color:#44546a"></div>
+            <div id="pageImage" class="absolute grid place-items-center overflow-hidden" style="background:#cfe0ec"></div>
+            <div id="pageCaptionBottom" class="absolute right-0 left-0 text-center" style="font:italic 7px/1 sans-serif;color:#44546a"></div>
+          </div>
+          <figcaption id="pageLabel" class="text-center text-xs text-muted"></figcaption>
+        </figure>
+      </div>
     </div>
   </Fragment>
 
@@ -60,7 +71,14 @@ import ToolShell from "./ToolShell.astro";
 </style>
 
 <script>
-  import { buildAppendixBlob, captionText, type CaptionPosition, type PaperSize } from "../lib/buildAppendix";
+  import {
+    buildAppendixBlob,
+    captionText,
+    imageSizeCm,
+    PAPER_SIZES_CM,
+    type CaptionPosition,
+    type PaperSize,
+  } from "../lib/buildAppendix";
   import { prepareImages } from "../lib/prepareImages";
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -74,6 +92,55 @@ import ToolShell from "./ToolShell.astro";
 
   let files: File[] = [];
   let urls: string[] = [];
+
+  // Aspect ratio (height / width) of the first image, for the page preview.
+  let firstRatio = 0.75;
+  async function updateRatio() {
+    if (!files.length) {
+      firstRatio = 0.75;
+      return;
+    }
+    try {
+      const bmp = await createImageBitmap(files[0]);
+      firstRatio = bmp.height / bmp.width;
+      bmp.close();
+    } catch {
+      firstRatio = 0.75;
+    }
+  }
+
+  // A scaled drawing of one page: paper size, margins, image at the chosen width, caption.
+  function drawPreview() {
+    const paper = $<HTMLSelectElement>("paperSize").value as PaperSize;
+    const pos = $<HTMLSelectElement>("captionPosition").value as CaptionPosition;
+    const [pw, ph] = PAPER_SIZES_CM[paper];
+    const size = imageSizeCm({ width: 1, height: firstRatio }, { imageWidthCm: Number(width.value), paperSize: paper, captionPosition: pos });
+    const pct = (v: number, of: number) => `${(v / of) * 100}%`;
+    const page = $("page");
+    page.style.aspectRatio = `${pw} / ${ph}`;
+    const m = 2.54;
+    const margins = $("margins");
+    Object.assign(margins.style, { left: pct(m, pw), right: pct(m, pw), top: pct(m, ph), bottom: pct(m, ph) });
+    const img = $("pageImage");
+    const capH = 0.9; // cm reserved for the caption line
+    const top = pos === "top" ? m + capH : m;
+    Object.assign(img.style, { width: pct(size.width, pw), height: pct(size.height, ph), left: pct((pw - size.width) / 2, pw), top: pct(top, ph) });
+    const text = captionText(1, files[0]?.name ?? "file name.png");
+    const capTop = $("pageCaptionTop");
+    const capBottom = $("pageCaptionBottom");
+    capTop.textContent = capBottom.textContent = text;
+    capTop.classList.toggle("hidden", pos !== "top");
+    capBottom.classList.toggle("hidden", pos !== "bottom");
+    capTop.style.top = pct(m, ph);
+    capBottom.style.top = pct(top + size.height + 0.2, ph);
+    $("pageLabel").textContent = `${paper}, image ${Number(width.value).toString()} cm wide`;
+  }
+
+  async function refresh() {
+    await updateRatio();
+    drawPreview();
+  }
+  ["paperSize", "captionPosition", "imageWidth"].forEach((id) => $(id).addEventListener("input", drawPreview));
 
   function render() {
     urls.forEach(URL.revokeObjectURL);
@@ -96,6 +163,7 @@ import ToolShell from "./ToolShell.astro";
     createBtn.disabled = files.length === 0;
     resetBtn.disabled = files.length === 0;
     status.textContent = files.length ? `${files.length} image${files.length > 1 ? "s" : ""} ready` : "";
+    refresh();
   }
 
   function add(list: FileList | null) {
@@ -126,9 +194,11 @@ import ToolShell from "./ToolShell.astro";
     add(e.dataTransfer?.files ?? null);
   });
 
+  render();
+
   createBtn.addEventListener("click", async () => {
     createBtn.disabled = true;
-    status.textContent = "Creating the Word file...";
+    status.textContent = "Creating the MS Word file...";
     try {
       const images = await prepareImages(files);
       const blob = await buildAppendixBlob(images, {
@@ -139,12 +209,12 @@ import ToolShell from "./ToolShell.astro";
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "appendix.docx";
+      a.download = "Appendix.docx";
       document.body.append(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
-      status.textContent = "Done. appendix.docx was downloaded.";
+      status.textContent = "Done. Appendix.docx was downloaded.";
     } catch (err) {
       console.error(err);
       status.textContent = "Something went wrong. Check that every file is a valid image and try again.";

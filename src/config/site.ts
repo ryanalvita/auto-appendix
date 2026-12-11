@@ -4,9 +4,9 @@
 export const SITE = {
   name: "Appendix",
   url: "https://appendix.ryanalvita.com", // no trailing slash
-  title: "Images to Word Appendix: one figure per page with captions",
+  title: "Images to MS Word Appendix: one figure per page with captions",
   description:
-    "Turn images into a Word appendix with one figure per page and a caption from each file name. Free, runs in your browser, nothing is uploaded.",
+    "Turn images into an MS Word appendix with one figure per page and a caption from each file name. Free, runs in your browser, nothing is uploaded.",
 
   // The single number that sets the accent color of the whole site (OKLCH hue, 0 to 360).
   // 317 = purple (the portfolio). Examples: 250 blue, 160 green, 60 amber, 20 red.
@@ -22,12 +22,12 @@ export const SITE = {
   ],
 
   hero: {
-    eyebrow: "Free Word appendix maker",
+    eyebrow: "Free MS Word appendix maker",
     headlineBefore: "Turn your images into a captioned ",
-    headlineHighlight: "Word appendix",
+    headlineHighlight: "MS Word appendix",
     headlineAfter: ".",
     subtitle:
-      "Add your images and get a Word file with one figure per page and a caption from each file name. It runs in your browser, so nothing is uploaded.",
+      "Add your images and get an MS Word file with one figure per page and a caption from each file name.",
     primaryCta: { label: "Add images", href: "#tool" },
     secondaryCta: { label: "How it works", href: "#how-it-works" },
   },
@@ -50,7 +50,7 @@ export const TOOLS = [
   {
     name: "Appendix",
     href: "https://appendix.ryanalvita.com",
-    description: "Images to a captioned Word appendix",
+    description: "Images to a captioned MS Word appendix",
   },
   {
     name: "Windrose",

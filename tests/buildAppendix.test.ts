@@ -40,10 +40,10 @@ describe("imageSizeCm", () => {
 });
 
 describe("document", () => {
-  it("has a title, a break after it, one break between figures and none at the end", async () => {
+  it("starts with the first figure, one break between figures and none at the end", async () => {
     const xml = await docXml([img("a.png"), img("b.png"), img("c.png")]);
-    expect((xml.match(/w:type="page"/g) ?? []).length).toBe(1 + 2);
-    expect(xml.indexOf("Appendix")).toBeLessThan(xml.indexOf("Figure 1: a"));
+    expect((xml.match(/w:type="page"/g) ?? []).length).toBe(2);
+    expect(xml.indexOf('w:type="page"')).toBeGreaterThan(xml.indexOf("Figure 1: a"));
     expect(xml.lastIndexOf('w:type="page"')).toBeLessThan(xml.indexOf("Figure 3: c"));
     expect((xml.match(/<w:drawing>/g) ?? []).length).toBe(3);
   });
